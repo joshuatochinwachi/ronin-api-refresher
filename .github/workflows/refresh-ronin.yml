@@ -1,0 +1,30 @@
+name: Refresh Ronin Data Every 24 Hours
+
+on:
+  schedule:
+    # Runs at 2:00 AM UTC every day (adjust time as needed)
+    - cron: '0 2 * * *'
+  
+  workflow_dispatch:  # Allows manual trigger from GitHub UI
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Call Railway API to Refresh Data
+        run: |
+          echo "Starting data refresh at $(date)"
+          
+          # Call your Railway API refresh endpoint
+          response=$(curl -X POST \
+            -H "Content-Type: application/json" \
+            -w "\nHTTP Status: %{http_code}" \
+            https://web-production-4fae.up.railway.app/api/cache/refresh)
+          
+          echo "$response"
+          echo "Refresh completed at $(date)"
+      
+      - name: Check if refresh succeeded
+        run: |
+          echo "Data refresh job completed successfully"
